@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -18,12 +18,15 @@
 <meta name="copyright" content="© 2026 Dominique Berthold, licence CC BY-NC-ND 4.0">
 <link rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">
 <meta name="description" content="Apprendre les échecs en s'amusant : leçons, défis et parties contre l'ordinateur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
+
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
 <style>
 /* Échec et Malin © 2026 Dominique Berthold (dom.berthold@gmail.com). Licence Creative Commons BY-NC-ND 4.0 : https://creativecommons.org/licenses/by-nc-nd/4.0/ . Réalisée avec l'aide de Claude (Anthropic). */
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/fredoka-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/fredoka-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2'); }
 /* Plan : tablette d'abord. Écran de jeu = échiquier à gauche (ou en haut en portrait),
    panneau du coach à droite. Menus = cartes « boîte de jeu » épaisses à toucher du doigt. */
 :root {
@@ -37,10 +40,16 @@
   --shadow: rgba(29, 35, 71, .16);
   --accent: #FF7A2F;
   --accent-deep: #D95A12;
-  --accent-ink: #FFFFFF;
-  --good: #1E9E68;
+  --accent-ink: #1D2347;
+  --accent-text: #B8480A;
+  --good-text: #12704C;
+  --bad-text: #B9292F;
+  --warn-text: #8F5600;
+  --on-fill: #FFFFFF;
+  --info-text: #2A5BD0;
+  --good: #17835A;
   --good-soft: #D9F5E8;
-  --bad: #E0464C;
+  --bad: #D0393F;
   --bad-soft: #FDE2E3;
   --warn: #E89A10;
   --info: #3A74F0;
@@ -71,6 +80,7 @@
     --ink: #EEF0FF; --ink-2: #A9B0D8; --line: rgba(238, 240, 255, .14); --shadow: rgba(0, 0, 0, .45);
     --accent: #FF8A45; --accent-deep: #E06A22; --good: #3CCB8C; --good-soft: #163D33; --bad: #FF6B70; --bad-soft: #45202A;
     --info: #6F9BFF; --info-soft: #1E2B57; color-scheme: dark;
+    --accent-text: #FFA370; --good-text: #5BDDA3; --bad-text: #FF8F93; --warn-text: #F5B041; --on-fill: #0E1230; --info-text: #8FB0FF;
   }
 }
 :root[data-theme="dark"] {
@@ -78,6 +88,7 @@
   --ink: #EEF0FF; --ink-2: #A9B0D8; --line: rgba(238, 240, 255, .14); --shadow: rgba(0, 0, 0, .45);
   --accent: #FF8A45; --accent-deep: #E06A22; --good: #3CCB8C; --good-soft: #163D33; --bad: #FF6B70; --bad-soft: #45202A;
   --info: #6F9BFF; --info-soft: #1E2B57; color-scheme: dark;
+    --accent-text: #FFA370; --good-text: #5BDDA3; --bad-text: #FF8F93; --warn-text: #F5B041; --on-fill: #0E1230; --info-text: #8FB0FF;
 }
 
 * { box-sizing: border-box; }
@@ -109,7 +120,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .topbar .spacer { flex: 1; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-weight: 700; font-family: var(--font-display); font-size: 16px; white-space: nowrap; }
 .chip svg { width: 20px; height: 20px; }
-.chip.flame { color: var(--accent-deep); }
+.chip.flame { color: var(--accent-text); }
 .who { display: flex; align-items: center; gap: 10px; }
 .avatar { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--surface); border: 2px solid var(--line); flex: none; }
 .rankbox { min-width: 0; }
@@ -152,13 +163,13 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-deep); box-shadow: 0 4px 0 var(--accent-deep); }
 .btn.primary:active { box-shadow: 0 1px 0 var(--accent-deep); }
-.btn.good { background: var(--good); color: #fff; border-color: transparent; box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
-.btn.small { min-height: 42px; font-size: 16px; padding: 6px 14px; }
+.btn.good { background: #17835A; color: #fff; border-color: transparent; box-shadow: 0 4px 0 rgba(0, 0, 0, .22); }
+.btn.small { min-height: 44px; font-size: 16px; padding: 6px 14px; }
 .btn.icon { padding: 8px; min-width: 52px; }
 .btn svg { width: 24px; height: 24px; flex: none; }
 .btn[disabled] { opacity: .45; pointer-events: none; }
 .btn.wide { width: 100%; }
-.link { color: var(--info); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+.link { color: var(--info-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 4px 8px; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* ---------- Cartes ---------- */
 .card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-card); box-shadow: 0 5px 0 var(--line); }
@@ -183,9 +194,9 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .world-head h2 { font-size: 23px; }
 .world-head p { margin: 2px 0 0; color: var(--ink-2); font-size: 15px; }
 .world-head .count { margin-left: auto; font-family: var(--font-display); font-weight: 600; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.world.locked { opacity: .62; }
+.world.locked { opacity: .75; }
 .world.locked .path { filter: grayscale(.8); }
-.lockline { margin-top: 10px; font-size: 15px; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+.lockline { margin-top: 10px; font-size: 15px; color: var(--ink); display: flex; gap: 8px; align-items: center; }
 .lockline svg { width: 18px; height: 18px; }
 
 .path { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px 10px; margin-top: 18px; }
@@ -216,7 +227,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .pz.solved { background: var(--wc); color: #1D2347; border-color: rgba(0, 0, 0, .1); }
 .pz.solved .mini-stars { position: absolute; bottom: 2px; display: flex; }
 .pz.solved .mini-stars svg { width: 10px; height: 10px; }
-.set.locked { opacity: .6; }
+.set.locked { opacity: .75; }
 .top-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 14px; }
 .daily { display: flex; align-items: center; gap: 16px; padding: 16px 18px; }
 .daily > div:nth-child(2) { min-width: 0; flex: 1; }
@@ -224,7 +235,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .mistakes .badge-ico { background: var(--coral); color: #1D2347; }
 .mistakes .badge-ico svg { width: 34px; height: 34px; }
 @media (max-width: 480px) { .daily { flex-wrap: wrap; } .daily .btn { width: 100%; margin-left: 0; } }
-.level-chip { margin-left: auto; font-size: 15px; color: var(--accent-deep); }
+.level-chip { margin-left: auto; font-size: 15px; color: var(--accent-text); }
 .ptheme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .ptheme { padding: 16px 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; position: relative; overflow: hidden; }
 .ptheme::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--wc); }
@@ -274,8 +285,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .game-row .ava { font-size: 28px; }
 .game-row b { font-family: var(--font-display); }
 .game-row .res { margin-left: auto; font-family: var(--font-display); font-weight: 700; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
-.res.win { background: var(--good-soft); color: var(--good); }
-.res.loss { background: var(--bad-soft); color: var(--bad); }
+.res.win { background: var(--good-soft); color: var(--good-text); }
+.res.loss { background: var(--bad-soft); color: var(--bad-text); }
 .res.draw { background: var(--info-soft); color: var(--info); }
 
 /* ---------- Écran de jeu ---------- */
@@ -310,7 +321,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .sq { position: relative; }
 .sq.l { background: var(--sq-light); }
 .sq.d { background: var(--sq-dark); }
-.sq .co { position: absolute; font-family: var(--font-display); font-weight: 700; font-size: clamp(9px, 1.7vmin, 14px); line-height: 1; pointer-events: none; }
+.sq .co { position: absolute; font-family: var(--font-display); font-weight: 700; font-size: clamp(11px, 1.7vmin, 14px); line-height: 1; pointer-events: none; }
 .sq .co.f { right: 5%; bottom: 4%; }
 .sq .co.r { left: 5%; top: 5%; }
 .sq.l .co { color: var(--coord-light); }
@@ -375,11 +386,11 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .bubble::before { content: ""; position: absolute; left: -10px; top: 20px; width: 16px; height: 16px; background: var(--surface); border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); transform: rotate(45deg); }
 .bubble p { margin: 0; }
 .bubble p + p { margin-top: 8px; }
-.bubble .q { font-family: var(--font-display); font-weight: 600; color: var(--accent-deep); }
+.bubble .q { font-family: var(--font-display); font-weight: 600; color: var(--accent-text); }
 .feedback { border-radius: 16px; padding: 12px 14px; font-weight: 700; display: flex; gap: 10px; align-items: flex-start; font-size: 17px; }
 .feedback svg { width: 26px; height: 26px; flex: none; }
-.feedback.good { background: var(--good-soft); color: var(--good); }
-.feedback.bad { background: var(--bad-soft); color: var(--bad); }
+.feedback.good { background: var(--good-soft); color: var(--good-text); }
+.feedback.bad { background: var(--bad-soft); color: var(--bad-text); }
 .feedback.info { background: var(--info-soft); color: var(--info); }
 .feedback span { color: var(--ink); font-weight: 400; }
 .feedback b { display: block; }
@@ -387,7 +398,7 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .actions .grow { flex: 1; }
 .opts { display: grid; gap: 10px; }
 .opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; border-radius: 16px; background: var(--surface); border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); font-size: 17px; min-height: 58px; }
-.opt .letter { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; color: #fff; background: var(--info); flex: none; }
+.opt .letter { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; color: var(--on-fill); background: var(--info); flex: none; }
 .opt .mv { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
 .opt.ok { border-color: var(--good); background: var(--good-soft); }
 .opt.ok .letter { background: var(--good); }
@@ -408,9 +419,10 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .moves span.n { color: var(--ink-2); }
 .moves span.cur { background: var(--sun); color: #1D2347; border-radius: 6px; padding: 0 4px; }
 .moves button { padding: 0 3px; border-radius: 6px; font-family: inherit; }
-.moves .m-gaffe { color: var(--bad); font-weight: 700; }
-.moves .m-erreur { color: var(--warn); font-weight: 700; }
-.moves .m-super { color: var(--good); font-weight: 700; }
+@media (pointer: coarse) { .moves button { min-height: 38px; min-width: 38px; padding: 4px 7px; } .moves { max-height: 176px; align-items: center; } }
+.moves .m-gaffe { color: var(--bad-text); font-weight: 700; }
+.moves .m-erreur { color: var(--warn-text); font-weight: 700; }
+.moves .m-super { color: var(--good-text); font-weight: 700; }
 .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .values div { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border-radius: 14px; padding: 6px 10px; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
 .values svg { width: 40px; height: 40px; }
@@ -420,9 +432,9 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .moments { display: grid; gap: 8px; }
 .moment { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); text-align: left; }
 .moment[aria-pressed="true"] { border-color: var(--ink-2); background: var(--surface-2); }
-.moment .tag { font-family: var(--font-display); font-weight: 700; font-size: 13px; padding: 3px 8px; border-radius: 99px; color: #fff; white-space: nowrap; }
+.moment .tag { font-family: var(--font-display); font-weight: 700; font-size: 13px; padding: 3px 8px; border-radius: 99px; color: var(--on-fill); white-space: nowrap; }
 .tag.gaffe { background: var(--bad); }
-.tag.erreur { background: var(--warn); }
+.tag.erreur { background: var(--warn); color: #1D2347; }
 .tag.super { background: var(--good); }
 .summary { display: flex; gap: 10px; flex-wrap: wrap; }
 .summary .chip { font-size: 15px; }
@@ -444,7 +456,7 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .badge .medal svg { width: 44px; height: 44px; }
 .badge b { font-family: var(--font-display); font-size: 16px; line-height: 1.15; }
 .badge small { color: var(--ink-2); font-size: 13.5px; line-height: 1.3; }
-.badge.off { opacity: .45; }
+.badge.off { opacity: .72; }
 .badge.off .medal { background: var(--bg-deep); box-shadow: none; filter: grayscale(1); }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .badge { padding: 10px 6px; } .badge small { font-size: 12.5px; } }
@@ -458,7 +470,7 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .theme.locked { opacity: .45; }
 .settings { display: grid; gap: 14px; padding: 18px; }
 .field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
-.field input, .field textarea { font: inherit; font-weight: 400; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.field input, .field textarea { width: 100%; min-width: 0; font: inherit; font-weight: 400; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); }
 .field textarea { min-height: 90px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
 .avatars { display: flex; gap: 8px; flex-wrap: wrap; }
 .avatars button { font-size: 34px; width: 60px; height: 60px; border-radius: 18px; background: var(--surface-2); border: 3px solid var(--line); }
@@ -473,7 +485,7 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .modal .big-stars svg { width: 54px; height: 54px; }
 .modal .big-stars svg.got { animation: starpop .5s backwards; }
 .modal .big-stars svg:nth-child(2) { animation-delay: .15s; } .modal .big-stars svg:nth-child(3) { animation-delay: .3s; }
-.modal .xp { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--accent-deep); }
+.modal .xp { font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--accent-text); }
 .modal .actions { justify-content: center; width: 100%; }
 .modal .actions .btn { flex: 1; min-width: 150px; }
 .modal .newbadge { display: flex; gap: 10px; align-items: center; background: var(--surface-2); padding: 8px 14px; border-radius: 16px; text-align: left; }
@@ -501,9 +513,17 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 /* Auteur et licence */
 .credit { margin-top: 32px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; color: var(--ink-2); font-size: 14px; text-align: center; }
 .credit .link { font-size: 14px; }
-.modal a { color: var(--info); font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.modal a { color: var(--info-text); font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .about-copy { font-family: var(--font-display); font-weight: 600; font-size: 20px; margin: 0; }
 .about-small { font-size: 14px; margin: 0; }
+
+/* Joueurs */
+.players { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; width: 100%; }
+.player { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 18px; background: var(--surface-2); border: 3px solid var(--line); min-height: 112px; text-align: center; }
+.player .avatar { font-size: 38px; line-height: 1.1; }
+.player b { font-family: var(--font-display); font-size: 18px; overflow-wrap: anywhere; }
+.player small { color: var(--ink-2); font-size: 13.5px; }
+.player.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 
 </style>
 </head>
@@ -2841,6 +2861,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
 </script>
 <script>
 /* Échec et Malin © 2026 Dominique Berthold (dom.berthold@gmail.com). Licence Creative Commons BY-NC-ND 4.0 : https://creativecommons.org/licenses/by-nc-nd/4.0/ . Réalisée avec l'aide de Claude (Anthropic). */
+var APP_RELEASE = {"v":"3.0","date":"28 décembre 2026"};
 (function () {
   'use strict';
   var C = ChessCore, K = CONTENT;
@@ -2889,6 +2910,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
     first: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-7 7 7 7M7 5v14"/></svg>',
     last: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l7 7-7 7M17 5v14"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -3116,16 +3138,58 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
     }
     return base;
   }
+  /* Plusieurs joueurs sur le même appareil. Le premier joueur (p0) garde l'ancienne clé de sauvegarde : rien n'est perdu à la mise à jour. */
+  var IDX = 'echec-et-malin-joueurs', MAX_PLAYERS = 8;
+  var Players = {
+    cur: 'p0', ids: ['p0'],
+    key: function (id) { return id === 'p0' ? KEY : KEY + '-' + id; },
+    init: function () {
+      try {
+        var x = JSON.parse(localStorage.getItem(IDX) || 'null');
+        if (x && Array.isArray(x.ids) && x.ids.length) { this.ids = x.ids.filter(function (i) { return typeof i === 'string'; }); this.cur = this.ids.indexOf(x.cur) >= 0 ? x.cur : this.ids[0]; }
+      } catch (e) { /* un seul joueur */ }
+    },
+    saveIndex: function () { try { localStorage.setItem(IDX, JSON.stringify({ cur: this.cur, ids: this.ids })); } catch (e) { /* rien */ } },
+    list: function () {
+      var self = this;
+      return this.ids.map(function (id) {
+        var d = null;
+        try { d = JSON.parse(localStorage.getItem(self.key(id)) || 'null'); } catch (e) { d = null; }
+        return { id: id, name: (d && d.name) || 'Nouveau joueur', avatar: (d && d.avatar) || '🦊', xp: (d && d.xp) || 0, fresh: !(d && d.name) };
+      });
+    },
+    // changer de joueur en cours de route : on recharge la page pour repartir d'un état propre
+    use: function (id) {
+      if (this.ids.indexOf(id) < 0) return;
+      this.cur = id; this.saveIndex();
+      try { sessionStorage.setItem('eem-joueur-choisi', '1'); } catch (e) { /* rien */ }
+      location.reload();
+    },
+    add: function () {
+      if (this.ids.length >= MAX_PLAYERS) return null;
+      var id = 'p' + Date.now().toString(36);
+      this.ids.push(id);
+      return id;
+    },
+    remove: function (id) {
+      if (this.ids.length < 2) return;
+      try { localStorage.removeItem(this.key(id)); } catch (e) { /* rien */ }
+      this.ids = this.ids.filter(function (i) { return i !== id; });
+      if (this.cur === id) this.cur = this.ids[0];
+      this.saveIndex();
+    },
+    picked: function () { try { return sessionStorage.getItem('eem-joueur-choisi') === '1'; } catch (e) { return false; } }
+  };
   var Store = {
     d: defaultProfile(),
     load: function () {
       var d = null;
-      try { var raw = localStorage.getItem(KEY); if (raw) d = JSON.parse(raw); } catch (e) { d = null; }
+      try { var raw = localStorage.getItem(Players.key(Players.cur)); if (raw) d = JSON.parse(raw); } catch (e) { d = null; }
       this.d = merge(defaultProfile(), d || {});
     },
     save: function () {
       this.d.updatedAt = Date.now();
-      try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (e) { /* stockage indisponible */ }
+      try { localStorage.setItem(Players.key(Players.cur), JSON.stringify(this.d)); } catch (e) { /* stockage indisponible */ }
       Cloud.push();
     }
   };
@@ -3134,7 +3198,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
     ref: null, writing: false, pending: false, timer: 0,
     init: function () {
       var self = this;
-      if (!window.claude || typeof window.claude.use !== 'function') return;
+      if (!window.claude || typeof window.claude.use !== 'function' || Players.cur !== 'p0') return;
       Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
         var db = r[0], user = r[1];
         if (!db || !user) return null;
@@ -3150,7 +3214,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
         try { remote = data && data.json ? JSON.parse(data.json) : null; } catch (e) { remote = null; }
         if (remote && (remote.updatedAt || 0) > (Store.d.updatedAt || 0)) {
           Store.d = merge(defaultProfile(), remote);
-          try { localStorage.setItem(KEY, JSON.stringify(Store.d)); } catch (e) { /* rien */ }
+          try { localStorage.setItem(Players.key('p0'), JSON.stringify(Store.d)); } catch (e) { /* rien */ }
           App.externalUpdate();
         } else if (Store.d.updatedAt && (!remote || (remote.updatedAt || 0) < Store.d.updatedAt)) self.push();
       }).catch(function () { self.ref = null; });
@@ -3740,6 +3804,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
   var AUTHOR = 'Dominique Berthold', YEAR = '2026', CONTACT = 'dom.berthold@gmail.com';
   var LICENSE_URL = 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr';
   var COPYRIGHT = '© ' + YEAR + ' ' + AUTHOR;
+  var RELEASE = typeof APP_RELEASE !== 'undefined' ? APP_RELEASE : { v: '?', date: '' };
   function about() {
     var m = modal([mascot(), h('h2', { text: 'À propos' }),
       h('p', { text: 'Échec et Malin, une application pour apprendre les échecs en s\'amusant.' }),
@@ -3748,6 +3813,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
         h('a', { href: LICENSE_URL, target: '_blank', rel: 'noopener license' }, 'Licence Creative Commons Attribution, Pas d\'utilisation commerciale, Pas de modification 4.0 International (CC BY-NC-ND 4.0).')),
       h('p', null, 'Une remarque, une erreur repérée ? Écris à ', h('a', { href: 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Échec et Malin') }, CONTACT), '.'),
       h('p', { class: 'muted about-small', text: 'Réalisée avec l\'aide de Claude (Anthropic). Polices Fredoka et Atkinson Hyperlegible, sous licence SIL Open Font License 1.1.' }),
+      h('p', { class: 'muted about-small', id: 'about-version', text: 'Version ' + RELEASE.v + ' du ' + RELEASE.date }),
       h('button', { class: 'btn primary wide', onclick: function () { m.close(); } }, 'Fermer')], { dismiss: true });
   }
   function credit() {
@@ -3946,6 +4012,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
         h('span', { class: 'sw4' }, [t.light, t.dark, t.dark, t.light].map(function (c) { return h('i', { style: { background: c } }); })),
         un ? t.name : 'Rang ' + K.ranks[t.rank].name);
     })));
+    var players = Players.list(), delZone = h('div');
+    wrap.appendChild(h('div', { class: 'section-title' }, h('h2', { text: 'Joueurs' }), h('p', { class: 'muted', text: 'Chaque joueur a sa propre progression sur cet appareil.' })));
+    wrap.appendChild(h('section', { class: 'settings card' },
+      h('div', { class: 'players' }, players.map(function (pl) {
+        return h('button', { class: 'player' + (pl.id === Players.cur ? ' on' : ''), 'aria-pressed': pl.id === Players.cur ? 'true' : 'false', onclick: function () { if (pl.id !== Players.cur) Players.use(pl.id); } },
+          h('span', { class: 'avatar', text: pl.avatar }), h('b', { text: pl.name }),
+          h('small', { text: pl.id === Players.cur ? 'C\'est toi' : pl.fresh ? 'Pas encore commencé' : K.ranks[rankIndex(pl.xp)].name + ' · ' + pl.xp + ' XP' }));
+      })),
+      h('div', { class: 'actions' },
+        players.length < MAX_PLAYERS ? h('button', { class: 'btn small', onclick: function () { var id = Players.add(); if (id) Players.use(id); } }, icon('plus'), 'Ajouter un joueur') : null),
+      players.length > 1 ? h('div', null, h('button', { class: 'link', onclick: function () {
+        delZone.innerHTML = '';
+        delZone.appendChild(h('div', { class: 'feedback bad' }, icon('info'), h('div', null, h('b', { text: 'Supprimer ' + (d.name || 'ce joueur') + ' ?' }), h('span', { text: 'Sa progression sera effacée de cet appareil.' }), h('div', { class: 'actions', style: { marginTop: '8px' } },
+          h('button', { class: 'btn small', onclick: function () { var id = Players.cur; Players.remove(id); Players.use(Players.cur); } }, 'Oui, supprimer'),
+          h('button', { class: 'btn small', onclick: function () { delZone.innerHTML = ''; } }, 'Non')))));
+      } }, 'Supprimer ce joueur'), delZone) : null));
     wrap.appendChild(h('div', { class: 'section-title' }, h('h2', { text: 'Réglages' })));
     var name = h('input', { id: 'set-name', type: 'text', maxlength: '20', value: d.name, autocomplete: 'off' });
     name.addEventListener('change', function () { d.name = name.value.trim(); Store.save(); });
@@ -3984,6 +4066,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
     return wrap;
   }
   var AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐯', '🐧', '🐨', '🦄'];
+
+  /* « Qui joue ? » : au démarrage s'il y a plusieurs joueurs, ou depuis les réglages. onPick(id) reçoit le joueur choisi. */
+  function whoPlays(onPick, opts) {
+    opts = opts || {};
+    var list = Players.list();
+    var m = modal([mascot(), h('h2', { text: 'Qui joue ?' }),
+      h('div', { class: 'players' }, list.map(function (pl) {
+        return h('button', { class: 'player' + (pl.id === Players.cur && opts.mark ? ' on' : ''), onclick: function () { Sound.init(); m.close(); onPick(pl.id); } },
+          h('span', { class: 'avatar', text: pl.avatar }), h('b', { text: pl.name }),
+          h('small', { text: pl.fresh ? 'Pas encore commencé' : K.ranks[rankIndex(pl.xp)].name + ' · ' + pl.xp + ' XP' }));
+      })),
+      list.length < MAX_PLAYERS ? h('button', { class: 'btn wide', onclick: function () { Sound.init(); var id = Players.add(); m.close(); if (id) onPick(id); } }, icon('plus'), 'Nouveau joueur') : null,
+      opts.cancel ? h('button', { class: 'link', onclick: function () { m.close(); } }, 'Annuler') : null], { dismiss: !!opts.cancel });
+  }
 
   function onboarding() {
     App.onboarding = true;
@@ -5070,9 +5166,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
       var mine = items.filter(function (x) { return x.color === kid; });
       var nS = mine.filter(function (x) { return x.cls === 'super'; }).length, nE = mine.filter(function (x) { return x.cls === 'erreur'; }).length, nG = mine.filter(function (x) { return x.cls === 'gaffe'; }).length;
       L.interact.appendChild(h('div', { class: 'summary' },
-        h('span', { class: 'chip', style: { color: 'var(--good)' } }, icon('check'), nS + ' super coup' + (nS > 1 ? 's' : '')),
-        h('span', { class: 'chip', style: { color: 'var(--warn)' } }, nE + ' erreur' + (nE > 1 ? 's' : '')),
-        h('span', { class: 'chip', style: { color: 'var(--bad)' } }, nG + ' gaffe' + (nG > 1 ? 's' : ''))));
+        h('span', { class: 'chip', style: { color: 'var(--good-text)' } }, icon('check'), nS + ' super coup' + (nS > 1 ? 's' : '')),
+        h('span', { class: 'chip', style: { color: 'var(--warn-text)' } }, nE + ' erreur' + (nE > 1 ? 's' : '')),
+        h('span', { class: 'chip', style: { color: 'var(--bad-text)' } }, nG + ' gaffe' + (nG > 1 ? 's' : ''))));
       momentsBox.innerHTML = '';
       var keyItems = mine.filter(function (x) { return x.cls === 'super' || x.cls === 'gaffe' || x.cls === 'erreur'; });
       keyItems.forEach(function (it) {
@@ -5123,6 +5219,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
      ===================================================================== */
   function boot() {
     root = document.getElementById('app');
+    Players.init();
+    // plusieurs joueurs : on demande qui joue avant de charger une progression
+    if (Players.ids.length > 1 && !Players.picked() && !boot.asked) {
+      boot.asked = true;
+      applyTheme();
+      whoPlays(function (id) { Players.cur = id; Players.saveIndex(); boot(); });
+      return;
+    }
     Store.load();
     applyTheme();
     Engine.init();
@@ -5138,7 +5242,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
     setTimeout(function () { Analysis.backfill(); }, 4000);
     document.addEventListener('pointerdown', function () { Sound.init(); }, { once: true });
   }
-  window.EchecEtMalin = { App: App, Store: Store, Engine: Engine };
+  var lastOops = 0;
+  window.addEventListener('error', function (e) {
+    if (!e || !e.error || Date.now() - lastOops < 15000) return; // une erreur de notre programme, pas plus d'un message toutes les 15 secondes
+    lastOops = Date.now();
+    try { toast('Oups, un petit souci. Si l\'écran reste bloqué, ferme l\'application et rouvre-la.', icon('info')); } catch (err) { /* rien */ }
+  });
+  window.EchecEtMalin = { App: App, Store: Store, Engine: Engine, Players: Players, release: RELEASE };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 

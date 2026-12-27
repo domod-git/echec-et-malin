@@ -10,4 +10,4 @@ Texte de la licence : https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr
 
 Contact : dom.berthold@gmail.com
 
-Réalisée avec l'aide de Claude (Anthropic). Polices Fredoka et Atkinson Hyperlegible (SIL Open Font License 1.1), chargées depuis Google Fonts.
+Réalisée avec l'aide de Claude (Anthropic). Polices Fredoka et Atkinson Hyperlegible, sous licence SIL Open Font License 1.1 (texte dans fonts/OFL.txt).
