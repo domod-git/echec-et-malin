@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <g id="pc-base"><rect x="10.5" y="33" width="24" height="6.5" rx="3.2" class="pf"/></g>
+    <symbol id="pc-p" viewBox="0 0 45 45">
+      <path class="pf" d="M15.6 33.4C15.6 27 18.8 24.2 19.4 20.6h6.2c.6 3.6 3.8 6.4 3.8 12.8z"/>
+      <rect class="pf" x="16.6" y="18.4" width="11.8" height="3.6" rx="1.8"/>
+      <circle class="pf" cx="22.5" cy="12.6" r="5.4"/>
+      <circle class="pl" cx="20.6" cy="10.8" r="1.5"/>
+      <use href="#pc-base"/>
+    </symbol>
+    <symbol id="pc-r" viewBox="0 0 45 45">
+      <path class="pf" d="M14 33.4l1.4-15.6h14.2l1.4 15.6z"/>
+      <path class="pf" d="M12 9.2h4.6v3.2h3.4V9.2h5v3.2h3.4V9.2H33v8.6H12z"/>
+      <path class="pd" d="M15.4 22.5h14.2M15 28h15"/>
+      <use href="#pc-base"/>
+    </symbol>
+    <symbol id="pc-b" viewBox="0 0 45 45">
+      <path class="pf" d="M15.4 33.4c0-4.6 2.6-6.6 3.1-8.8h8c.5 2.2 3.1 4.2 3.1 8.8z"/>
+      <rect class="pf" x="16.2" y="22.4" width="12.6" height="3.6" rx="1.8"/>
+      <path class="pf" d="M22.5 6.8c-6.2 5-7.2 10-5.2 15.8h10.4c2-5.8 1-10.8-5.2-15.8z"/>
+      <circle class="pf" cx="22.5" cy="5.4" r="2.3"/>
+      <path class="pd" d="M25.4 11.2l-4.4 6.4"/>
+      <use href="#pc-base"/>
+    </symbol>
+    <symbol id="pc-n" viewBox="0 0 45 45">
+      <path class="pf" d="M15.2 33.4h16c.6-7-.4-13.2-2.6-17.4-2-3.9-5-6.3-8-6.8l-1.1-3.4-2 3.7c-3 1.6-5 4.5-6 8l-1 3.6c-.3 1.6.8 2.9 2.4 2.7l2.8-.6c1.5-.3 2.7-1 3.8-2 .5 3.5-1.8 6.5-3.6 8.7-.6 1-.8 2.2-.7 3.5z"/>
+      <path class="pd" d="M24.2 11.4c3 3 4.6 8 4.6 14.2"/>
+      <circle class="ps" cx="17.4" cy="14.6" r="1.5"/>
+      <circle class="ps" cx="12.7" cy="21.3" r=".8"/>
+      <use href="#pc-base"/>
+    </symbol>
+    <symbol id="pc-q" viewBox="0 0 45 45">
+      <path class="pf" d="M13 33.4l2.4-10h14.2l2.4 10z"/>
+      <path class="pf" d="M10.5 12.2l4 11.2h16l4-11.2-6 6 .5-8.6-4 7.6-2.5-9.2-2.5 9.2-4-7.6.5 8.6z"/>
+      <circle class="pf" cx="10.5" cy="11.6" r="2.2"/><circle class="pf" cx="16" cy="9.2" r="2.2"/>
+      <circle class="pf" cx="22.5" cy="7.6" r="2.2"/><circle class="pf" cx="29" cy="9.2" r="2.2"/><circle class="pf" cx="34.5" cy="11.6" r="2.2"/>
+      <path class="pd" d="M15.6 27.8h13.8"/>
+      <use href="#pc-base"/>
+    </symbol>
+    <symbol id="pc-k" viewBox="0 0 45 45">
+      <path class="pf" d="M13.6 33.4l2-9h13.8l2 9z"/>
+      <path class="pf" d="M14.2 24.4c-2.2-5.2.8-10.2 8.3-10.2s10.5 5 8.3 10.2z"/>
+      <path class="pf" d="M21 3.6h3v4h3.4v3H24v4h-3v-4h-3.4v-3H21z"/>
+      <path class="pd" d="M16 28.6h13"/>
+      <use href="#pc-base"/>
+    </symbol>
+  </defs>
+</svg>
