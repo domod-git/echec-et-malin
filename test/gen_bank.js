@@ -23,6 +23,7 @@ function consider(pos, lastMove, prevScore) {
   if (!quick.scores || quick.scores.length < 2) return;
   const s1 = quick.scores[0].s, s2 = quick.scores[1].s, mi = C.mateIn(s1);
   const isMate = mi > 0 && mi <= 3;
+  if (isMate && process.env.TACTIQUES) return; // variante « tactiques » : on laisse les mats de côté
   if (!isMate) {
     if (s1 < 220 || s1 - s2 < 200) return;
     if (prevScore !== null && s1 - prevScore < 250) return; // la tactique existait déjà avant
@@ -52,7 +53,8 @@ function consider(pos, lastMove, prevScore) {
     // pas une simple reprise
     if (lastMove && (lastMove >> 17) & C.F_CAP && ((lastMove >> 7) & 127) === ((first >> 7) & 127)) return;
     const d0 = diff(pos, pos.turn);
-    if (d0 > 3 || d0 < -3) return;
+    const tol = process.env.TACTIQUES ? 5 : 3;
+    if (d0 > tol || d0 < -tol) return;
     const line = C.runTask({ type: 'think', fen: pos.fen(), opts: { depth: 6, time: 3000 } }).pv;
     const q = pos.copy(), me = pos.turn;
     let cut = -1;
@@ -93,7 +95,9 @@ while (Date.now() - t0 < DURATION) {
   games++;
   const pos = new C.Position();
   let prevScore = null, last = 0;
-  const level = [{ depth: 1, noise: 120, randomPct: 0.12 }, { depth: 2, noise: 70, randomPct: 0.05 }, { depth: 2, noise: 40 }][games % 3];
+  // variante « tactiques » : des joueurs un peu plus forts, dont les erreurs sont des fourchettes, clouages ou enfilades plutôt que des pièces oubliées
+  const level = process.env.TACTIQUES ? [{ depth: 2, noise: 45 }, { depth: 3, noise: 35 }, { depth: 2, noise: 25 }, { depth: 3, noise: 60 }][games % 4]
+    : [{ depth: 1, noise: 120, randomPct: 0.12 }, { depth: 2, noise: 70, randomPct: 0.05 }, { depth: 2, noise: 40 }][games % 3];
   for (let ply = 0; ply < 140 && Date.now() - t0 < DURATION; ply++) {
     const st = pos.status(); if (st.over) break;
     if (ply >= 6) {

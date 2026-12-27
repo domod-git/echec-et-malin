@@ -1,0 +1,33 @@
+from playwright.sync_api import sync_playwright
+errors = []
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
+    pg = ctx.new_page()
+    pg.on('pageerror', lambda e: errors.append(str(e)))
+    reqs = []
+    pg.on('request', lambda r: reqs.append(r.url))
+    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(1500)
+    pg.wait_for_function("navigator.serviceWorker.controller !== null || navigator.serviceWorker.ready.then(() => true)", timeout=10000)
+    pg.reload(); pg.wait_for_timeout(1200)
+    print('SW actif :', pg.evaluate("!!navigator.serviceWorker.controller"))
+    man = pg.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
+    print('manifeste :', man['name'], man['display'], [i['src'] for i in man['icons']])
+    print('caches :', pg.evaluate("caches.keys()"))
+    pg.fill('#ob-name', 'Léo'); pg.get_by_role('button', name="C'est parti !").click(); pg.wait_for_timeout(500)
+    ctx.set_offline(True)
+    pg.reload(); pg.wait_for_timeout(1500)
+    print('polices hors ligne :', pg.evaluate("document.fonts.ready.then(() => [document.fonts.check('600 20px Fredoka'), document.fonts.check('400 17px \\'Atkinson Hyperlegible\\'')])"), '| requêtes vers Google :', len([u for u in reqs if 'google' in u or 'gstatic' in u]))
+    print('hors ligne, titre :', pg.title(), '| écran :', pg.locator('.topbar').inner_text().replace('\n', ' ')[:60])
+    pg.evaluate("window.EchecEtMalin.App.go('game', {level: 1, color: 'w'})"); pg.wait_for_timeout(500)
+    import sys; sys.path.insert(0, '/home/claude/echecs/test')
+    from helpers import move
+    move(pg, 'e2e4', 300); pg.wait_for_timeout(2500)
+    print('hors ligne, partie : coups joués =', pg.evaluate("window.EchecEtMalin.App.debug.pos.keys.length - 1"))
+    pg.screenshot(path='/home/claude/echecs/shots/pwa-offline.png')
+    pg.evaluate("window.EchecEtMalin.App.go('learn')"); pg.wait_for_timeout(300)
+    pg.get_by_role('button', name='À propos', exact=True).click(); pg.wait_for_timeout(300)
+    print('à propos :', pg.locator('#about-version').inner_text())
+    pg.screenshot(path='/home/claude/echecs/shots/pwa-apropos.png')
+    br.close()
+print('\n'.join(errors) if errors else 'aucune erreur JS')

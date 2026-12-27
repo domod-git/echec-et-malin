@@ -46,6 +46,7 @@
     next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
     first: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5l-7 7 7 7M7 5v14"/></svg>',
     last: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5l7 7-7 7M17 5v14"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg>',
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
     retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -273,16 +274,58 @@
     }
     return base;
   }
+  /* Plusieurs joueurs sur le même appareil. Le premier joueur (p0) garde l'ancienne clé de sauvegarde : rien n'est perdu à la mise à jour. */
+  var IDX = 'echec-et-malin-joueurs', MAX_PLAYERS = 8;
+  var Players = {
+    cur: 'p0', ids: ['p0'],
+    key: function (id) { return id === 'p0' ? KEY : KEY + '-' + id; },
+    init: function () {
+      try {
+        var x = JSON.parse(localStorage.getItem(IDX) || 'null');
+        if (x && Array.isArray(x.ids) && x.ids.length) { this.ids = x.ids.filter(function (i) { return typeof i === 'string'; }); this.cur = this.ids.indexOf(x.cur) >= 0 ? x.cur : this.ids[0]; }
+      } catch (e) { /* un seul joueur */ }
+    },
+    saveIndex: function () { try { localStorage.setItem(IDX, JSON.stringify({ cur: this.cur, ids: this.ids })); } catch (e) { /* rien */ } },
+    list: function () {
+      var self = this;
+      return this.ids.map(function (id) {
+        var d = null;
+        try { d = JSON.parse(localStorage.getItem(self.key(id)) || 'null'); } catch (e) { d = null; }
+        return { id: id, name: (d && d.name) || 'Nouveau joueur', avatar: (d && d.avatar) || '🦊', xp: (d && d.xp) || 0, fresh: !(d && d.name) };
+      });
+    },
+    // changer de joueur en cours de route : on recharge la page pour repartir d'un état propre
+    use: function (id) {
+      if (this.ids.indexOf(id) < 0) return;
+      this.cur = id; this.saveIndex();
+      try { sessionStorage.setItem('eem-joueur-choisi', '1'); } catch (e) { /* rien */ }
+      location.reload();
+    },
+    add: function () {
+      if (this.ids.length >= MAX_PLAYERS) return null;
+      var id = 'p' + Date.now().toString(36);
+      this.ids.push(id);
+      return id;
+    },
+    remove: function (id) {
+      if (this.ids.length < 2) return;
+      try { localStorage.removeItem(this.key(id)); } catch (e) { /* rien */ }
+      this.ids = this.ids.filter(function (i) { return i !== id; });
+      if (this.cur === id) this.cur = this.ids[0];
+      this.saveIndex();
+    },
+    picked: function () { try { return sessionStorage.getItem('eem-joueur-choisi') === '1'; } catch (e) { return false; } }
+  };
   var Store = {
     d: defaultProfile(),
     load: function () {
       var d = null;
-      try { var raw = localStorage.getItem(KEY); if (raw) d = JSON.parse(raw); } catch (e) { d = null; }
+      try { var raw = localStorage.getItem(Players.key(Players.cur)); if (raw) d = JSON.parse(raw); } catch (e) { d = null; }
       this.d = merge(defaultProfile(), d || {});
     },
     save: function () {
       this.d.updatedAt = Date.now();
-      try { localStorage.setItem(KEY, JSON.stringify(this.d)); } catch (e) { /* stockage indisponible */ }
+      try { localStorage.setItem(Players.key(Players.cur), JSON.stringify(this.d)); } catch (e) { /* stockage indisponible */ }
       Cloud.push();
     }
   };
@@ -291,7 +334,7 @@
     ref: null, writing: false, pending: false, timer: 0,
     init: function () {
       var self = this;
-      if (!window.claude || typeof window.claude.use !== 'function') return;
+      if (!window.claude || typeof window.claude.use !== 'function' || Players.cur !== 'p0') return;
       Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
         var db = r[0], user = r[1];
         if (!db || !user) return null;
@@ -307,7 +350,7 @@
         try { remote = data && data.json ? JSON.parse(data.json) : null; } catch (e) { remote = null; }
         if (remote && (remote.updatedAt || 0) > (Store.d.updatedAt || 0)) {
           Store.d = merge(defaultProfile(), remote);
-          try { localStorage.setItem(KEY, JSON.stringify(Store.d)); } catch (e) { /* rien */ }
+          try { localStorage.setItem(Players.key('p0'), JSON.stringify(Store.d)); } catch (e) { /* rien */ }
           App.externalUpdate();
         } else if (Store.d.updatedAt && (!remote || (remote.updatedAt || 0) < Store.d.updatedAt)) self.push();
       }).catch(function () { self.ref = null; });
@@ -897,6 +940,7 @@
   var AUTHOR = 'Dominique Berthold', YEAR = '2026', CONTACT = 'dom.berthold@gmail.com';
   var LICENSE_URL = 'https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr';
   var COPYRIGHT = '© ' + YEAR + ' ' + AUTHOR;
+  var RELEASE = typeof APP_RELEASE !== 'undefined' ? APP_RELEASE : { v: '?', date: '' };
   function about() {
     var m = modal([mascot(), h('h2', { text: 'À propos' }),
       h('p', { text: 'Échec et Malin, une application pour apprendre les échecs en s\'amusant.' }),
@@ -905,6 +949,7 @@
         h('a', { href: LICENSE_URL, target: '_blank', rel: 'noopener license' }, 'Licence Creative Commons Attribution, Pas d\'utilisation commerciale, Pas de modification 4.0 International (CC BY-NC-ND 4.0).')),
       h('p', null, 'Une remarque, une erreur repérée ? Écris à ', h('a', { href: 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Échec et Malin') }, CONTACT), '.'),
       h('p', { class: 'muted about-small', text: 'Réalisée avec l\'aide de Claude (Anthropic). Polices Fredoka et Atkinson Hyperlegible, sous licence SIL Open Font License 1.1.' }),
+      h('p', { class: 'muted about-small', id: 'about-version', text: 'Version ' + RELEASE.v + ' du ' + RELEASE.date }),
       h('button', { class: 'btn primary wide', onclick: function () { m.close(); } }, 'Fermer')], { dismiss: true });
   }
   function credit() {
@@ -1103,6 +1148,22 @@
         h('span', { class: 'sw4' }, [t.light, t.dark, t.dark, t.light].map(function (c) { return h('i', { style: { background: c } }); })),
         un ? t.name : 'Rang ' + K.ranks[t.rank].name);
     })));
+    var players = Players.list(), delZone = h('div');
+    wrap.appendChild(h('div', { class: 'section-title' }, h('h2', { text: 'Joueurs' }), h('p', { class: 'muted', text: 'Chaque joueur a sa propre progression sur cet appareil.' })));
+    wrap.appendChild(h('section', { class: 'settings card' },
+      h('div', { class: 'players' }, players.map(function (pl) {
+        return h('button', { class: 'player' + (pl.id === Players.cur ? ' on' : ''), 'aria-pressed': pl.id === Players.cur ? 'true' : 'false', onclick: function () { if (pl.id !== Players.cur) Players.use(pl.id); } },
+          h('span', { class: 'avatar', text: pl.avatar }), h('b', { text: pl.name }),
+          h('small', { text: pl.id === Players.cur ? 'C\'est toi' : pl.fresh ? 'Pas encore commencé' : K.ranks[rankIndex(pl.xp)].name + ' · ' + pl.xp + ' XP' }));
+      })),
+      h('div', { class: 'actions' },
+        players.length < MAX_PLAYERS ? h('button', { class: 'btn small', onclick: function () { var id = Players.add(); if (id) Players.use(id); } }, icon('plus'), 'Ajouter un joueur') : null),
+      players.length > 1 ? h('div', null, h('button', { class: 'link', onclick: function () {
+        delZone.innerHTML = '';
+        delZone.appendChild(h('div', { class: 'feedback bad' }, icon('info'), h('div', null, h('b', { text: 'Supprimer ' + (d.name || 'ce joueur') + ' ?' }), h('span', { text: 'Sa progression sera effacée de cet appareil.' }), h('div', { class: 'actions', style: { marginTop: '8px' } },
+          h('button', { class: 'btn small', onclick: function () { var id = Players.cur; Players.remove(id); Players.use(Players.cur); } }, 'Oui, supprimer'),
+          h('button', { class: 'btn small', onclick: function () { delZone.innerHTML = ''; } }, 'Non')))));
+      } }, 'Supprimer ce joueur'), delZone) : null));
     wrap.appendChild(h('div', { class: 'section-title' }, h('h2', { text: 'Réglages' })));
     var name = h('input', { id: 'set-name', type: 'text', maxlength: '20', value: d.name, autocomplete: 'off' });
     name.addEventListener('change', function () { d.name = name.value.trim(); Store.save(); });
@@ -1141,6 +1202,20 @@
     return wrap;
   }
   var AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐯', '🐧', '🐨', '🦄'];
+
+  /* « Qui joue ? » : au démarrage s'il y a plusieurs joueurs, ou depuis les réglages. onPick(id) reçoit le joueur choisi. */
+  function whoPlays(onPick, opts) {
+    opts = opts || {};
+    var list = Players.list();
+    var m = modal([mascot(), h('h2', { text: 'Qui joue ?' }),
+      h('div', { class: 'players' }, list.map(function (pl) {
+        return h('button', { class: 'player' + (pl.id === Players.cur && opts.mark ? ' on' : ''), onclick: function () { Sound.init(); m.close(); onPick(pl.id); } },
+          h('span', { class: 'avatar', text: pl.avatar }), h('b', { text: pl.name }),
+          h('small', { text: pl.fresh ? 'Pas encore commencé' : K.ranks[rankIndex(pl.xp)].name + ' · ' + pl.xp + ' XP' }));
+      })),
+      list.length < MAX_PLAYERS ? h('button', { class: 'btn wide', onclick: function () { Sound.init(); var id = Players.add(); m.close(); if (id) onPick(id); } }, icon('plus'), 'Nouveau joueur') : null,
+      opts.cancel ? h('button', { class: 'link', onclick: function () { m.close(); } }, 'Annuler') : null], { dismiss: !!opts.cancel });
+  }
 
   function onboarding() {
     App.onboarding = true;
@@ -2227,9 +2302,9 @@
       var mine = items.filter(function (x) { return x.color === kid; });
       var nS = mine.filter(function (x) { return x.cls === 'super'; }).length, nE = mine.filter(function (x) { return x.cls === 'erreur'; }).length, nG = mine.filter(function (x) { return x.cls === 'gaffe'; }).length;
       L.interact.appendChild(h('div', { class: 'summary' },
-        h('span', { class: 'chip', style: { color: 'var(--good)' } }, icon('check'), nS + ' super coup' + (nS > 1 ? 's' : '')),
-        h('span', { class: 'chip', style: { color: 'var(--warn)' } }, nE + ' erreur' + (nE > 1 ? 's' : '')),
-        h('span', { class: 'chip', style: { color: 'var(--bad)' } }, nG + ' gaffe' + (nG > 1 ? 's' : ''))));
+        h('span', { class: 'chip', style: { color: 'var(--good-text)' } }, icon('check'), nS + ' super coup' + (nS > 1 ? 's' : '')),
+        h('span', { class: 'chip', style: { color: 'var(--warn-text)' } }, nE + ' erreur' + (nE > 1 ? 's' : '')),
+        h('span', { class: 'chip', style: { color: 'var(--bad-text)' } }, nG + ' gaffe' + (nG > 1 ? 's' : ''))));
       momentsBox.innerHTML = '';
       var keyItems = mine.filter(function (x) { return x.cls === 'super' || x.cls === 'gaffe' || x.cls === 'erreur'; });
       keyItems.forEach(function (it) {
@@ -2280,6 +2355,14 @@
      ===================================================================== */
   function boot() {
     root = document.getElementById('app');
+    Players.init();
+    // plusieurs joueurs : on demande qui joue avant de charger une progression
+    if (Players.ids.length > 1 && !Players.picked() && !boot.asked) {
+      boot.asked = true;
+      applyTheme();
+      whoPlays(function (id) { Players.cur = id; Players.saveIndex(); boot(); });
+      return;
+    }
     Store.load();
     applyTheme();
     Engine.init();
@@ -2295,7 +2378,13 @@
     setTimeout(function () { Analysis.backfill(); }, 4000);
     document.addEventListener('pointerdown', function () { Sound.init(); }, { once: true });
   }
-  window.EchecEtMalin = { App: App, Store: Store, Engine: Engine };
+  var lastOops = 0;
+  window.addEventListener('error', function (e) {
+    if (!e || !e.error || Date.now() - lastOops < 15000) return; // une erreur de notre programme, pas plus d'un message toutes les 15 secondes
+    lastOops = Date.now();
+    try { toast('Oups, un petit souci. Si l\'écran reste bloqué, ferme l\'application et rouvre-la.', icon('info')); } catch (err) { /* rien */ }
+  });
+  window.EchecEtMalin = { App: App, Store: Store, Engine: Engine, Players: Players, release: RELEASE };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 

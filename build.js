@@ -13,10 +13,17 @@ const head = `<!-- ${NOTICE} -->
 <meta name="copyright" content="© 2026 Dominique Berthold, licence CC BY-NC-ND 4.0">
 <link rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">
 <meta name="description" content="Apprendre les échecs en s'amusant : leçons, défis et parties contre l'ordinateur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">`;
-const style = `<style>\n${banner}\n${r('style.css')}\n</style>`;
+`;
+// Version affichée dans « À propos » : à augmenter à chaque publication
+const RELEASE = { v: '3.0', date: '28 décembre 2026' };
+// Polices rangées avec l'application (SIL Open Font License 1.1) : rien n'est chargé chez Google
+const FONTS = [['Fredoka', 500, 'fredoka-latin-500-normal.woff2'], ['Fredoka', 600, 'fredoka-latin-600-normal.woff2'], ['Fredoka', 700, 'fredoka-latin-700-normal.woff2'],
+  ['Atkinson Hyperlegible', 400, 'atkinson-hyperlegible-latin-400-normal.woff2'], ['Atkinson Hyperlegible', 700, 'atkinson-hyperlegible-latin-700-normal.woff2']];
+const fontFace = (src) => FONTS.map(f => `@font-face { font-family: '${f[0]}'; font-style: normal; font-weight: ${f[1]}; font-display: swap; src: url(${src(f[2])}) format('woff2'); }`).join('\n');
+const fontsInline = fontFace(f => 'data:font/woff2;base64,' + fs.readFileSync(__dirname + '/src/fonts/' + f).toString('base64'));
+const fontsFiles = fontFace(f => 'fonts/' + f);
+const styleWith = fonts => `<style>\n${banner}\n${fonts}\n${r('style.css')}\n</style>`;
+const style = styleWith(fontsInline);
 const body = `${r('pieces.svg')}
 <div id="app"></div>
 <script id="core-src">
@@ -30,16 +37,19 @@ ${r('content.js')}
 </script>
 <script>
 ${banner}
+var APP_RELEASE = ${JSON.stringify(RELEASE)};
 ${r('app.js')}
 </script>
 `;
 fs.mkdirSync(__dirname + '/dist', { recursive: true });
-// version artifact : le squelette est ajouté à la publication
-const artifact = head.replace('<title>Échec et Malin</title>', '<title>Échec et Malin</title>\n<meta name="claude:viewport-fit-sides" content="cover">') + '\n' + style + '\n' + body;
-fs.writeFileSync(__dirname + '/dist/echec-et-malin.html', artifact);
-// version fichier autonome : document complet
-const standalone = '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' + head +
+// document complet, commun au fichier autonome et à l'artifact
+const page = (extraHead) => '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' + head.replace('<title>Échec et Malin</title>', '<title>Échec et Malin</title>' + (extraHead || '')) +
   '\n<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>\n' + style + '\n</head>\n<body>\n' + body + '</body>\n</html>\n';
+// version artifact claude.ai
+const artifact = page('\n<meta name="claude:search" content="Échec et Malin est une application pour apprendre les échecs, pensée pour les enfants qui connaissent déjà les règles. On y suit des leçons de tactique, de stratégie, d\'ouvertures et de finales, on résout des défis adaptés à son niveau et on joue contre l\'ordinateur avec un coach, Hector le cavalier, qui explique les erreurs à voix haute. Jeu éducatif coloré, en français, avec un échiquier tactile.">\n<meta name="claude:viewport-fit-sides" content="cover">');
+fs.writeFileSync(__dirname + '/dist/echec-et-malin.html', artifact);
+// version fichier autonome
+const standalone = page('');
 fs.writeFileSync(__dirname + '/dist/standalone.html', standalone);
 fs.writeFileSync(__dirname + '/dist/test.html', standalone);
 console.log('OK artifact', (artifact.length / 1024).toFixed(1) + ' Ko', '· autonome', (standalone.length / 1024).toFixed(1) + ' Ko');
@@ -61,9 +71,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 }
 </script>
 `;
-const pwa = standalone.replace('<title>Échec et Malin</title>', '<title>Échec et Malin</title>\n' + pwaHead).replace('</body>', swReg + '</body>');
+const pwa = standalone.replace(style, styleWith(fontsFiles)).replace('<title>Échec et Malin</title>', '<title>Échec et Malin</title>\n' + pwaHead).replace('</body>', swReg + '</body>');
+if (pwa.indexOf('data:font/woff2') >= 0) throw new Error('polices encore incluses dans la version installable');
 const P = __dirname + '/pwa';
 fs.mkdirSync(P + '/icons', { recursive: true });
+fs.mkdirSync(P + '/fonts', { recursive: true });
+FONTS.map(f => f[2]).concat(['OFL.txt']).forEach(f => fs.copyFileSync(__dirname + '/src/fonts/' + f, P + '/fonts/' + f));
 fs.writeFileSync(P + '/index.html', pwa);
 fs.writeFileSync(P + '/manifest.webmanifest', JSON.stringify({
   name: 'Échec et Malin', short_name: 'Échec et Malin', lang: 'fr', dir: 'ltr',
@@ -79,7 +92,7 @@ fs.writeFileSync(P + '/manifest.webmanifest', JSON.stringify({
 fs.writeFileSync(P + '/sw.js', `/* ${NOTICE} */
 // Fonctionnement hors ligne : la page vient du réseau quand il est là (mises à jour immédiates), sinon de la copie gardée.
 const CACHE = 'echec-et-malin-${VERSION}';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'].concat(${JSON.stringify(FONTS.map(f => './fonts/' + f[2]))});
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('echec-et-malin-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -92,7 +105,7 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('./index.html')));
     return;
   }
-  if (url.origin === location.origin || /fonts\\.(googleapis|gstatic)\\.com$/.test(url.hostname)) {
+  if (url.origin === location.origin) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
@@ -113,7 +126,7 @@ Texte de la licence : https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr
 
 Contact : dom.berthold@gmail.com
 
-Réalisée avec l'aide de Claude (Anthropic). Polices Fredoka et Atkinson Hyperlegible (SIL Open Font License 1.1), chargées depuis Google Fonts.
+Réalisée avec l'aide de Claude (Anthropic). Polices Fredoka et Atkinson Hyperlegible, sous licence SIL Open Font License 1.1 (texte dans fonts/OFL.txt).
 `);
 fs.writeFileSync(P + '/README.md', `# Échec et Malin
 
@@ -126,7 +139,7 @@ Une application pour apprendre les échecs en s'amusant, pensée pour les enfant
 - **iPhone, iPad :** ouvrir l'adresse dans Safari, toucher le bouton Partager, puis « Sur l'écran d'accueil ».
 - **Android :** ouvrir l'adresse dans Chrome, toucher le menu ⋮, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».
 
-L'application s'ouvre alors en plein écran, comme une application ordinaire, et fonctionne aussi sans connexion. La progression reste enregistrée sur l'appareil.
+L'application s'ouvre alors en plein écran, comme une application ordinaire, et fonctionne aussi sans connexion. La progression reste enregistrée sur l'appareil. Plusieurs joueurs peuvent partager le même appareil : chacun a son profil (Trophées, puis Joueurs).
 
 ## Auteur et licence
 
@@ -134,4 +147,4 @@ L'application s'ouvre alors en plein écran, comme une application ordinaire, et
 
 Réalisée avec l'aide de Claude (Anthropic).
 `);
-console.log('OK application installable', (pwa.length / 1024).toFixed(1) + ' Ko');
+console.log('OK application installable', (pwa.length / 1024).toFixed(1) + ' Ko', '· version', RELEASE.v, 'du', RELEASE.date);
