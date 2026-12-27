@@ -268,7 +268,9 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line
 .toggle input:focus-visible + .sw { outline: 3px solid var(--info); outline-offset: 2px; }
 .toggle small { display: block; font-weight: 400; color: var(--ink-2); font-size: 14px; }
 .games-list { display: grid; gap: 10px; }
-.game-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.game-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 12px 14px; }
+.game-row > div { flex: 1 1 120px; min-width: 0; }
+.game-row .btn { white-space: nowrap; }
 .game-row .ava { font-size: 28px; }
 .game-row b { font-family: var(--font-display); }
 .game-row .res { margin-left: auto; font-family: var(--font-display); font-weight: 700; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
@@ -2557,17 +2559,17 @@ var CONTENT = (function () {
               win: 'Bravo ! Tu connais la partie italienne : toutes tes pièces sont prêtes et ton roi est à l\'abri.',
               moves: [
                 { u: 'e2e4', q: 'Prends le centre avec le pion devant ton roi.' },
-                { u: 'e7e5', why: 'Les noirs aussi prennent le centre.' },
+                { u: 'e7e5', why: 'Ils prennent aussi le centre.' },
                 { u: 'g1f3', q: 'Sors un cavalier qui attaque le pion e5.', alt: { 'b1c3': 'Bon coup aussi, mais ici on attaque e5 avec l\'autre cavalier.' } },
-                { u: 'b8c6', why: 'Les noirs protègent leur pion e5.' },
+                { u: 'b8c6', why: 'Ils protègent leur pion e5.' },
                 { u: 'f1c4', q: 'Sors ton fou sur la diagonale qui vise f7, la case faible près du roi noir.' },
-                { u: 'f8c5', why: 'Les noirs sortent leur fou eux aussi.' },
+                { u: 'f8c5', why: 'Ils sortent leur fou, eux aussi.' },
                 { u: 'e1g1', q: 'Ton cavalier et ton fou sont sortis : mets ton roi à l\'abri !', alt: { 'f3g5': 'Le cavalier seul en g5 ne fait pas peur, et la dame noire peut le prendre !' } },
-                { u: 'g8f6', why: 'Les noirs attaquent ton pion e4.' },
+                { u: 'g8f6', why: 'Ils attaquent ton pion e4.' },
                 { u: 'd2d3', q: 'Protège ton pion e4 avec un autre pion. En plus, ça ouvre la route à ton deuxième fou.' },
-                { u: 'd7d6', why: 'Les noirs protègent e5 de la même façon.' },
+                { u: 'd7d6', why: 'Ils protègent e5 de la même façon.' },
                 { u: 'c2c3', q: 'Prépare d4 pour avoir plus tard un grand centre.' },
-                { u: 'e8g8', why: 'Les noirs mettent aussi leur roi à l\'abri.' }] }
+                { u: 'e8g8', why: 'Ils mettent aussi leur roi à l\'abri.' }] }
           ]
         },
         {
@@ -2576,15 +2578,15 @@ var CONTENT = (function () {
             { t: 'line', fen: START, side: 'b', text: 'Cette fois, tu as les noirs. Les blancs commencent par 1.e4.',
               win: 'Parfait ! Tu as pris le centre, sorti tes pièces et roqué. C\'est comme ça qu\'on joue une ouverture.',
               moves: [
-                { u: 'e2e4', why: 'Les blancs prennent le centre.' },
+                { u: 'e2e4', why: 'Ils prennent le centre.' },
                 { u: 'e7e5', q: 'Réponds en prenant toi aussi le centre.' },
-                { u: 'g1f3', why: 'Les blancs attaquent ton pion e5.' },
+                { u: 'g1f3', why: 'Ils attaquent ton pion e5.' },
                 { u: 'b8c6', q: 'Ton pion e5 est attaqué : protège-le en sortant un cavalier.', alt: { 'd7d6': 'Ça protège e5, mais un cavalier qui sort, c\'est encore mieux.' } },
                 { u: 'f1c4', why: 'Le fou blanc vise f7.' },
                 { u: 'g8f6', q: 'Sors ton autre cavalier : il attaque le pion e4 et protège ton roi.' },
-                { u: 'd2d3', why: 'Les blancs protègent leur pion e4.' },
+                { u: 'd2d3', why: 'Ils protègent leur pion e4.' },
                 { u: 'f8e7', q: 'Sors ton fou pour pouvoir roquer. Une case tranquille près de ton roi fera l\'affaire.', alt: { 'f8c5': 'Bon coup aussi ! Ici, on choisit une case plus tranquille pour le fou.' } },
-                { u: 'e1g1', why: 'Les blancs mettent leur roi à l\'abri.' },
+                { u: 'e1g1', why: 'Ils mettent leur roi à l\'abri.' },
                 { u: 'e8g8', q: 'À ton tour : mets ton roi à l\'abri !' }] }
           ]
         },
@@ -2597,15 +2599,15 @@ var CONTENT = (function () {
               win: 'Bravo ! Tu as joué le système de Londres. Tu pourras utiliser ce plan dans beaucoup de parties.',
               moves: [
                 { u: 'd2d4', q: 'Cette fois, prends le centre avec le pion devant ta dame.' },
-                { u: 'd7d5', why: 'Les noirs prennent aussi le centre.' },
+                { u: 'd7d5', why: 'Ils prennent aussi le centre.' },
                 { u: 'c1f4', q: 'Sors d\'abord le fou qui est derrière ton pion d2... avant de bloquer sa route avec e3 !' },
-                { u: 'g8f6', why: 'Les noirs sortent un cavalier.' },
+                { u: 'g8f6', why: 'Ils sortent un cavalier.' },
                 { u: 'e2e3', q: 'Protège ton pion d4 avec un pion et ouvre la route à ton autre fou.' },
-                { u: 'e7e6', why: 'Les noirs font pareil.' },
+                { u: 'e7e6', why: 'Ils font pareil.' },
                 { u: 'g1f3', q: 'Sors ton cavalier vers le centre.' },
-                { u: 'f8e7', why: 'Les noirs sortent leur fou.' },
+                { u: 'f8e7', why: 'Ils sortent leur fou.' },
                 { u: 'f1d3', q: 'Sors ton deuxième fou sur une belle diagonale.' },
-                { u: 'e8g8', why: 'Les noirs roquent.' },
+                { u: 'e8g8', why: 'Leur roi est maintenant à l\'abri.' },
                 { u: 'e1g1', q: 'Et maintenant ? Mets ton roi à l\'abri !' }] }
           ]
         },
@@ -2617,7 +2619,7 @@ var CONTENT = (function () {
             { t: 'line', fen: START, side: 'b', text: 'Tu as les noirs. Les blancs vont essayer le coup du berger.',
               win: 'Bravo ! Tu sais te défendre contre le coup du berger. Retiens : surveille toujours la case f7 !',
               moves: [
-                { u: 'e2e4', why: 'Les blancs prennent le centre.' },
+                { u: 'e2e4', why: 'Ils prennent le centre.' },
                 { u: 'e7e5', q: 'Réponds en prenant le centre.' },
                 { u: 'd1h5', why: 'La dame blanche sort très tôt. Elle attaque ton pion e5... et vise f7 !' },
                 { u: 'b8c6', q: 'Ton pion e5 est attaqué : protège-le en sortant un cavalier.' },
@@ -2974,6 +2976,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
   function toSpeech(text) {
     return String(text || '')
       .replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/gu, '')
+      .replace(/(^|[\s(«\u00a0])\d+\.(\.\.)?\s?(?=O-O|[RDTFC]?[a-h]?[1-8]?x?[a-h][1-8])/g, '$1') // « 1.e4 » se lit « e 4 »
       .replace(/(^|[\s(«\u00a0])(O-O-O|O-O|[RDTFC]?[a-h]?[1-8]?x?[a-h][1-8](?:=[DTFC])?[+#]?)(?=$|[\s,.;:!?)»\u00a0])/g, function (all, pre, tok) { return pre + spokenMove(tok); })
       .replace(/\+\s?(\d+) XP/g, 'plus $1 points').replace(/\bXP\b/g, 'points')
       .replace(/\s+/g, ' ').trim();
@@ -2981,7 +2984,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
   var QUIET_RE = /réfléchit|regarde ton coup|vérifie ton coup|analyse ta partie|termine l'analyse|Regarde bien la solution/;
   var Voice = {
     supported: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
-    voice: null, timer: 0,
+    voice: null, timer: 0, until: 0, waiters: [],
+    /* Appelle cb quand la phrase en cours est finie (ou tout de suite si la voix est coupée), et au plus tôt après min ms. */
+    wait: function (cb, min) {
+      var self = this, t0 = Date.now(), done = false, timer = 0;
+      function fire() {
+        if (done) return; done = true; clearTimeout(timer);
+        var k = self.waiters.indexOf(fire); if (k >= 0) self.waiters.splice(k, 1);
+        setTimeout(cb, Math.max(0, (min || 0) - (Date.now() - t0)));
+      }
+      if (!this.supported || !Store.d.settings.voice || Date.now() >= this.until) { setTimeout(cb, min || 0); return; }
+      this.waiters.push(fire);
+      timer = setTimeout(fire, this.until - Date.now());
+    },
+    idle: function () { this.until = 0; this.waiters.slice().forEach(function (f) { f(); }); },
     pick: function () {
       if (!this.supported) return;
       var vs = [];
@@ -3005,9 +3021,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
       var self = this;
       try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ }
       clearTimeout(this.timer);
+      // durée estimée de la lecture, au cas où le navigateur ne signale pas la fin de la phrase
+      this.until = Date.now() + 500 + Math.min(14000, t.length * 68);
       this.timer = setTimeout(function () {
         try {
           var u = new SpeechSynthesisUtterance(t);
+          self.current = u;
+          u.onend = u.onerror = function () { if (self.current === u) self.idle(); };
           if (!self.voice) self.pick();
           if (self.voice) { u.voice = self.voice; u.lang = self.voice.lang; } else u.lang = 'fr-FR';
           u.rate = 0.95; u.pitch = 1.05;
@@ -3015,7 +3035,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
         } catch (e) { /* voix indisponible */ }
       }, 80);
     },
-    stop: function () { clearTimeout(this.timer); if (this.supported) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } } }
+    stop: function () { clearTimeout(this.timer); this.current = null; if (this.supported) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } } this.idle(); }
   };
   if (Voice.supported) { Voice.pick(); try { window.speechSynthesis.addEventListener('voiceschanged', function () { Voice.pick(); }); } catch (e) { /* rien */ } }
   function spokenText(el) {
@@ -4038,8 +4058,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
     this.feedback = function (type, title, text, opt) {
       self.fb.innerHTML = '';
       if (!type) return;
+      var nb = function (x) { return x.replace(/[\u00a0\u202f]/g, ' '); };
+      if (text && nb(text).indexOf(nb(title)) === 0 && text.length > title.length) text = text.slice(title.length).replace(/^\s+/, '');
       self.fb.appendChild(h('div', { class: 'feedback ' + type }, icon(type === 'good' ? 'check' : type === 'bad' ? 'cross' : 'info'), h('div', null, h('b', { text: title }), text ? h('span', { text: text }) : null)));
-      if (!(opt && opt.quiet) && !QUIET_RE.test(title)) Voice.speak(title + (/[!?.:]$/.test(title) ? ' ' : '. ') + (text || ''));
+      if (!(opt && opt.quiet) && !QUIET_RE.test(title)) Voice.speak((opt && opt.speak) || title + (/[!?.:]$/.test(title) ? ' ' : '. ') + (text || ''));
     };
     this.setActions = function (list) {
       self.actions.innerHTML = '';
@@ -4139,7 +4161,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
           // réponse de l'adversaire
           var e = off ? null : st.sol[idx];
           var replyP = (e && e !== '*' && !Array.isArray(e)) ? Promise.resolve(e) : Engine.run({ type: 'think', fen: st.fen, moves: hist, opts: mode === 'mate' ? { depth: 2 * rem, time: 2500 } : { depth: 4, time: 1200 } }).then(function (r) { return r.best; });
-          L.feedback('good', 'Bien joué !', 'À l\'adversaire de répondre...');
+          L.feedback('good', 'Bien joué !', 'À l\'adversaire de répondre...', { quiet: true });
           Promise.all([replyP, sleep(650)]).then(function (res) {
             if (dead) return;
             var ru = res[0], rm = ru && pos.parseUci(ru);
@@ -4151,7 +4173,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
             b.setPos(pos, { move: rm });
             if (pos.inCheck()) Sound.check(); else if (rcap) Sound.capture(); else Sound.move();
             if (mode !== 'mate' && idx >= st.sol.length) { busy = false; return solved(false); }
-            L.feedback('info', 'À toi !', mode === 'mate' ? 'Continue : mat en ' + rem + (rem > 1 ? ' coups.' : ' coup.') : 'Continue, trouve le coup suivant.');
+            var cont = mode === 'mate' ? 'Continue : mat en ' + rem + (rem > 1 ? ' coups.' : ' coup.') : 'Continue, trouve le coup suivant.';
+            L.feedback('info', 'À toi !', cont, { speak: 'Bien joué ! ' + cont });
             hintLevel = 0; tries = 0; busy = false; b.setMarks('pulse', []); b.setArrows([]); enable();
           });
         } else {
@@ -4481,6 +4504,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
       sans.push(pos.san(m)); pos.make(m); b.setPos(pos, { move: m }); drawMoves();
       if (pos.inCheck()) Sound.check(); else if (cap) Sound.capture(); else Sound.move();
     }
+    var oppP = null;
     function step() {
       if (dead) return;
       if (i >= st.moves.length) { b.disable(); api.onSolved(); return; }
@@ -4489,14 +4513,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
         setTimeout(function () {
           if (dead) return;
           play(mv.u);
-          L.say([mv.why ? h('p', null, h('b', { text: (side ? 'Les blancs' : 'Les noirs') + ' jouent ' + sans[sans.length - 1] + '. ' }), mv.why) : null]);
+          // l'annonce nomme déjà le camp : l'explication ne le répète pas (« Les noirs jouent e5. Ils prennent le centre. »)
+          var camp = side ? 'Les blancs' : 'Les noirs';
+          var why = mv.why && mv.why.indexOf(camp + ' ') === 0 ? 'Ils ' + mv.why.slice(camp.length + 1) : (mv.why || '');
+          oppP = h('p', null, h('b', { text: camp + ' jouent ' + sans[sans.length - 1] + '. ' }), why);
           i++;
-          setTimeout(step, 700);
+          // dernier coup de la ligne : on laisse Hector finir sa phrase avant de féliciter
+          if (i >= st.moves.length) { L.say([oppP]); oppP = null; Voice.wait(step, 900); }
+          else setTimeout(step, 350);
         }, 600);
       } else {
         tries = 0; hintLevel = 0;
-        var prev = i > 0 && st.moves[i - 1].why && pos.turn === side ? h('p', { class: 'muted', text: st.moves[i - 1].why }) : null;
-        L.say([prev, h('p', { class: 'q', text: 'À toi : ' + mv.q.charAt(0).toLowerCase() + mv.q.slice(1) })]);
+        // une seule bulle, dite une seule fois : le coup adverse et son idée (ou la consigne au premier coup), puis la question
+        var lead = oppP || (i === 0 && st.text ? h('p', { text: st.text }) : null);
+        oppP = null;
+        L.say([lead, h('p', { class: 'q', text: 'À toi : ' + mv.q.charAt(0).toLowerCase() + mv.q.slice(1) })]);
         b.enable(side, onMove);
       }
     }
@@ -4504,7 +4535,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
       if (dead) return;
       var mv = st.moves[i], u = pos.uci(m);
       if (u === mv.u) {
-        b.disable(); L.feedback('good', 'Bravo !', null); Sound.good();
+        b.disable(); L.feedback('good', 'Bravo !', null, { quiet: i + 1 >= st.moves.length }); Sound.good();
         play(u); i++;
         b.setArrows([]); b.setMarks('pulse', []);
         setTimeout(function () { L.feedback(null); step(); }, 500);
@@ -4516,7 +4547,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
         if (tries >= 2) { b.setArrows([[mv.u.slice(0, 2), mv.u.slice(2, 4), 'b']]); }
       }
     }
-    setTimeout(step, 300);
+    // si l'enfant commence, la consigne et la première question forment une seule bulle ; sinon Hector finit sa consigne avant le premier coup adverse
+    if (pos.turn === side) step(); else Voice.wait(step, 300);
     return {
       hint: function () {
         if (dead || i >= st.moves.length || pos.turn !== side) return;
@@ -4784,7 +4816,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = CONTENT;
       var t = C.threats(pos);
       if (t.inCheck) L.say([h('p', { class: 'q', text: 'Échec !' }), 'Ton roi est attaqué. Tu dois le sauver : bouge-le, bloque l\'échec ou prends la pièce qui attaque.']);
       else if (sans.length === 0) L.say(['À toi de commencer ! ' + (d.settings.reflect ? 'Avant chaque coup, pose-toi les 3 questions.' : '')]);
-      else L.say([h('p', null, h('b', { text: lv.name + ' a joué ' + sans[sans.length - 1] + '.' })), d.settings.reflect ? 'À toi ! Commence par la question 1 : que menace ton adversaire ?' : 'À toi de jouer !']);
+      else L.say([h('p', null, h('b', { text: lv.name + ' a joué ' + sans[sans.length - 1] + '.' })),
+        !d.settings.reflect ? 'À toi de jouer !'
+          : h('p', null, 'À toi ! ', h('span', sans.length > 4 ? { 'data-nospeak': '' } : null, 'Commence par la question 1 : que menace ton adversaire ?'))]);
       b.enable(kid, onKidMove);
     }
     function onKidMove(m) {
