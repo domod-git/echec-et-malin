@@ -470,7 +470,7 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .promo button { width: 78px; height: 78px; border-radius: 18px; background: var(--surface-2); border: 3px solid var(--line); }
 .promo svg { width: 64px; height: 64px; }
 
-.toast { position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 16px; font-family: var(--font-display); font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 20px var(--shadow); animation: toast 2.8s forwards; max-width: calc(100% - 32px); }
+.toast { pointer-events: none; position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 16px; font-family: var(--font-display); font-weight: 600; font-size: 18px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 20px var(--shadow); animation: toast 2.8s forwards; max-width: calc(100% - 32px); }
 .toast-ico { width: 38px; height: 38px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; flex: none; color: #1D2347; }
 .toast-ico svg { width: 26px; height: 26px; }
 @keyframes toast { 0% { transform: translate(-50%, -30px); opacity: 0; } 10%, 85% { transform: translate(-50%, 0); opacity: 1; } 100% { transform: translate(-50%, -20px); opacity: 0; } }
@@ -495,3 +495,7 @@ svg.pcicon.b { --pf: var(--pc-b); --ps: var(--pc-b-line); --pdc: var(--pc-b-deta
 .player b { font-family: var(--font-display); font-size: 18px; overflow-wrap: anywhere; }
 .player small { color: var(--ink-2); font-size: 13.5px; }
 .player.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+
+/* Réglages de la voix et bilan */
+.field select { width: 100%; font: inherit; font-weight: 400; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); min-height: 48px; }
+.report { width: 100%; font: inherit; font-size: 15.5px; line-height: 1.5; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); resize: none; }

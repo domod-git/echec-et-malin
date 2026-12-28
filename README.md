@@ -4,13 +4,13 @@ Cette branche `source` contient le code qui sert à fabriquer l'application. La 
 
 © 2026 Dominique Berthold, licence CC BY-NC-ND 4.0. Réalisée avec l'aide de Claude (Anthropic).
 
-Ce dossier contient tout ce qu'il faut pour refabriquer l'application. État : 28 décembre 2026 (version 3.0).
+Ce dossier contient tout ce qu'il faut pour refabriquer l'application. État : 28 décembre 2026 (version 3.1).
 
 ## Contenu
 - `src/` : le code de l'application.
   - `core.js` : règles des échecs, moteur, coach, explications, analyse de partie.
   - `content.js` : leçons, défis guidés, adversaires, rangs, badges.
-  - `bank.js` : banque de 306 défis vérifiés (fichier généré).
+  - `bank.js` : banque de 860 défis vérifiés (fichier généré).
   - `app.js` : interface, voix, sauvegarde.
   - `style.css`, `pieces.svg` : apparence et pièces.
   - `fonts/` : polices Fredoka et Atkinson Hyperlegible (SIL Open Font License 1.1), rangées avec l'application.

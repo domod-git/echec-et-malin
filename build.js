@@ -15,7 +15,7 @@ const head = `<!-- ${NOTICE} -->
 <meta name="description" content="Apprendre les échecs en s'amusant : leçons, défis et parties contre l'ordinateur.">
 `;
 // Version affichée dans « À propos » : à augmenter à chaque publication
-const RELEASE = { v: '3.0', date: '28 décembre 2026' };
+const RELEASE = { v: '3.1', date: '28 décembre 2026' };
 // Polices rangées avec l'application (SIL Open Font License 1.1) : rien n'est chargé chez Google
 const FONTS = [['Fredoka', 500, 'fredoka-latin-500-normal.woff2'], ['Fredoka', 600, 'fredoka-latin-600-normal.woff2'], ['Fredoka', 700, 'fredoka-latin-700-normal.woff2'],
   ['Atkinson Hyperlegible', 400, 'atkinson-hyperlegible-latin-400-normal.woff2'], ['Atkinson Hyperlegible', 700, 'atkinson-hyperlegible-latin-700-normal.woff2']];

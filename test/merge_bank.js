@@ -17,7 +17,7 @@ const CAP_NEW = { mat1: 110, gratuit: 110, mat2: 120, mat3: 60, fourchette: 200,
 if (mode === 'prepare') {
   const have = new Set(OLD.map(r => key(r[0])));
   const all = [];
-  ['gen/bank3.jsonl', 'gen/bank4.jsonl'].forEach(f => { if (fs.existsSync(f)) fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).forEach(l => all.push(JSON.parse(l))); });
+  (process.env.FILES ? process.env.FILES.split(',') : ['gen/bank3.jsonl', 'gen/bank4.jsonl']).forEach(f => { if (fs.existsSync(f)) fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).forEach(l => all.push(JSON.parse(l))); });
   const seen = new Map();
   all.forEach(x => { const k = key(x.fen); if (!have.has(k) && !seen.has(k)) seen.set(k, x); });
   // une suite d'une autre tactique (même combinaison, deux coups plus tard) : on la retire
@@ -37,7 +37,7 @@ if (mode === 'prepare') {
     if (arr.length <= cap) out.push(...arr);
     else for (let i = 0; i < cap; i++) out.push(arr[Math.floor(i * arr.length / cap)]);
   }
-  fs.readdirSync('gen').filter(f => /^ok_\d+\.json$/.test(f)).forEach(f => fs.unlinkSync('gen/' + f));
+  if (!process.env.KEEP_OK) fs.readdirSync('gen').filter(f => /^ok_\d+\.json$/.test(f)).forEach(f => fs.unlinkSync('gen/' + f));
   fs.writeFileSync('gen/cands.json', JSON.stringify(out));
   const cnt = {}; out.forEach(x => cnt[x.theme] = (cnt[x.theme] || 0) + 1);
   console.log('brut', all.length, 'nouveaux', seen.size, 'sans suites', list.length, 'à vérifier', out.length, cnt);

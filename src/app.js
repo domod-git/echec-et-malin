@@ -142,7 +142,7 @@
   var QUIET_RE = /réfléchit|regarde ton coup|vérifie ton coup|analyse ta partie|termine l'analyse|Regarde bien la solution/;
   var Voice = {
     supported: typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined',
-    voice: null, timer: 0, until: 0, waiters: [],
+    voice: null, list: [], timer: 0, until: 0, waiters: [],
     /* Appelle cb quand la phrase en cours est finie (ou tout de suite si la voix est coupée), et au plus tôt après min ms. */
     wait: function (cb, min) {
       var self = this, t0 = Date.now(), done = false, timer = 0;
@@ -170,7 +170,9 @@
         return s;
       };
       fr.sort(function (a, b) { return score(b) - score(a); });
-      this.voice = fr[0] || null;
+      this.list = fr;
+      var want = typeof Store !== 'undefined' && Store.d.settings.voiceName;
+      this.voice = (want && fr.filter(function (v) { return v.name === want; })[0]) || fr[0] || null;
     },
     speak: function (text, force) {
       if (!this.supported || (!force && !Store.d.settings.voice)) return;
@@ -180,7 +182,8 @@
       try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ }
       clearTimeout(this.timer);
       // durée estimée de la lecture, au cas où le navigateur ne signale pas la fin de la phrase
-      this.until = Date.now() + 500 + Math.min(14000, t.length * 68);
+      var rate = { lente: 0.78, normale: 0.95, rapide: 1.12 }[Store.d.settings.voiceRate] || 0.95;
+      this.until = Date.now() + 500 + Math.min(16000, t.length * 68 * 0.95 / rate);
       this.timer = setTimeout(function () {
         try {
           var u = new SpeechSynthesisUtterance(t);
@@ -188,7 +191,7 @@
           u.onend = u.onerror = function () { if (self.current === u) self.idle(); };
           if (!self.voice) self.pick();
           if (self.voice) { u.voice = self.voice; u.lang = self.voice.lang; } else u.lang = 'fr-FR';
-          u.rate = 0.95; u.pitch = 1.05;
+          u.rate = rate; u.pitch = 1.05;
           window.speechSynthesis.speak(u);
         } catch (e) { /* voix indisponible */ }
       }, 80);
@@ -263,7 +266,7 @@
       lessons: {}, puzzles: {}, bank: {}, bankSeen: {}, recentPz: [], prating: 500, pcount: 0, mistakes: [], ai: { wins: {}, played: 0, draws: 0, losses: 0 }, games: [], badges: {},
       stats: { questions: 0, hints: 0, analyses: 0, mates: 0, puzzles: 0, lessons: 0, takebacks: 0, corrections: 0, mastered: 0 },
       streak: { last: '', count: 0 }, daily: { date: '', key: '', done: false },
-      settings: { sound: true, voice: true, coach: true, reflect: true, theme: 'bois', unlockAll: false }
+      settings: { sound: true, voice: true, voiceRate: 'normale', voiceName: '', coach: true, reflect: true, theme: 'bois', unlockAll: false }
     };
   }
   function merge(base, over) {
@@ -1123,6 +1126,43 @@
     return h('label', { class: 'toggle', for: id }, inp, h('span', { class: 'sw' }), h('span', null, label, sub ? h('small', { text: sub }) : null));
   }
 
+  /* ---------- Bilan : un résumé que l'enfant peut montrer ou envoyer à son entraîneur ---------- */
+  function reportText() {
+    var d = Store.d, rk = K.ranks[rankIndex(d.xp)], MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], now = new Date();
+    var total = 0, done = 0, parts = K.worlds.map(function (w) {
+      var n = w.lessons.filter(function (l) { return d.lessons[l.id]; }).length;
+      total += w.lessons.length; done += n;
+      return w.title + ' ' + n + '/' + w.lessons.length;
+    });
+    var wins = 0, best = 0; for (var k in d.ai.wins) { if (d.ai.wins[k] > 0) { wins += d.ai.wins[k]; best = Math.max(best, +k); } }
+    var act = mistakesActive().length, lines = [
+      'Échec et Malin · Bilan de ' + (d.name || 'ce joueur') + ' (' + now.getDate() + ' ' + MOIS[now.getMonth()] + ' ' + now.getFullYear() + ')',
+      'Rang : ' + rk.name + ' (' + d.xp + ' XP)',
+      'Leçons terminées : ' + done + ' sur ' + total,
+      parts.join(' · '),
+      'Défis réussis : ' + solvedCount() + ' · niveau aux défis : ' + (d.prating || 500),
+      'Erreurs de ses parties : ' + act + ' à rejouer, ' + (d.stats.mastered || 0) + ' maîtrisée' + ((d.stats.mastered || 0) > 1 ? 's' : ''),
+      'Parties contre l\'ordinateur : ' + wins + ' gagnée' + (wins > 1 ? 's' : '') + ', ' + (d.ai.losses || 0) + ' perdue' + ((d.ai.losses || 0) > 1 ? 's' : '') + ', ' + (d.ai.draws || 0) + ' nulle' + ((d.ai.draws || 0) > 1 ? 's' : ''),
+      best ? 'Meilleur adversaire battu : ' + K.levels[best - 1].name + ' (niveau ' + best + ' sur ' + K.levels.length + ')' : 'Aucun adversaire battu pour l\'instant',
+      'Jours de suite : ' + d.streak.count
+    ];
+    return lines;
+  }
+  function showReport() {
+    var lines = reportText(), text = lines.join('\n');
+    var box = h('textarea', { class: 'report', readonly: true, 'aria-label': 'Bilan', rows: '13' });
+    box.value = text;
+    var m = modal([h('h2', { text: 'Mon bilan' }),
+      h('p', { class: 'muted', text: 'Montre cet écran à ton entraîneur, ou envoie-lui le texte.' }), box,
+      h('div', { class: 'actions' },
+        h('button', { class: 'btn small', onclick: function () {
+          box.select();
+          if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('Bilan copié !', icon('check')); }, function () { /* sélection manuelle */ });
+        } }, 'Copier'),
+        navigator.share ? h('button', { class: 'btn small', onclick: function () { try { navigator.share({ title: 'Échec et Malin', text: text }).catch(function () { /* annulé */ }); } catch (e) { /* partage indisponible */ } } }, 'Envoyer') : null),
+      h('button', { class: 'btn primary wide', onclick: function () { m.close(); } }, 'Fermer')], { dismiss: true });
+  }
+
   /* ---------- Trophées et réglages ---------- */
   function trophiesScreen() {
     var d = Store.d, wrap = h('div'), ri = rankIndex(d.xp), rk = K.ranks[ri], nx = K.ranks[ri + 1];
@@ -1141,6 +1181,7 @@
     wrap.appendChild(h('div', { class: 'stats' }, [[lessonsDone, 'leçons terminées'], [puzzlesDone, 'défis réussis'], [d.prating || 500, 'niveau aux défis'], [wins, 'parties gagnées'], [d.stats.mates, 'échecs et mats'], [d.stats.corrections || 0, 'erreurs corrigées'], [d.stats.questions, 'fois les 3 questions'], [d.streak.count, 'jours de suite']].map(function (s) {
       return h('div', { class: 'stat card' }, h('b', { text: String(s[0]) }), h('span', { text: s[1] }));
     })));
+    wrap.appendChild(h('div', { class: 'actions', style: { marginTop: '12px' } }, h('button', { class: 'btn small', id: 'btn-bilan', onclick: showReport }, icon('eye'), 'Mon bilan pour l\'entraîneur')));
     wrap.appendChild(h('div', { class: 'section-title' }, h('h2', { text: 'Mon échiquier' }), h('span', { text: 'Monte de rang pour en débloquer.' })));
     wrap.appendChild(h('div', { class: 'themes' }, THEMES.map(function (t) {
       var un = ri >= t.rank || d.settings.unlockAll;
@@ -1181,8 +1222,17 @@
       h('label', { class: 'field', for: 'set-name' }, 'Prénom', name),
       h('div', { class: 'field' }, 'Avatar', avs),
       toggle('set-sound', 'Sons', null, d.settings.sound, function (v) { d.settings.sound = v; Store.save(); if (v) { Sound.init(); Sound.good(); } }),
-      Voice.supported ? toggle('set-voice', 'Hector lit à voix haute', 'Il lit ses bulles. Touche Hector pour réécouter.', d.settings.voice, function (v) { d.settings.voice = v; Store.save(); if (v) Voice.speak('Bonjour ! Je lirai mes bulles à voix haute.'); else Voice.stop(); })
+      Voice.supported ? toggle('set-voice', 'Hector lit à voix haute', 'Il lit ses bulles. Touche Hector pour réécouter.', d.settings.voice, function (v) { d.settings.voice = v; Store.save(); if (v) Voice.speak('Bonjour ! Je lirai mes bulles à voix haute.'); else Voice.stop(); App.go('trophies'); })
         : h('p', { class: 'muted', style: { margin: 0 }, text: 'La lecture à voix haute n\'est pas disponible dans ce navigateur.' }),
+      Voice.supported && d.settings.voice ? h('div', { class: 'field' }, 'Vitesse de la voix', h('div', { class: 'seg', role: 'group', 'aria-label': 'Vitesse de la voix' }, [['lente', 'Lente'], ['normale', 'Normale'], ['rapide', 'Rapide']].map(function (r) {
+        return h('button', { 'aria-pressed': (d.settings.voiceRate || 'normale') === r[0] ? 'true' : 'false', onclick: function () { d.settings.voiceRate = r[0]; Store.save(); App.go('trophies'); Voice.speak('Bonjour, je suis Hector. Je parle à cette vitesse.', true); } }, r[1]);
+      }))) : null,
+      Voice.supported && d.settings.voice && Voice.list.length > 1 ? (function () {
+        var sel = h('select', { id: 'set-voice-name' }, [h('option', { value: '', text: 'Automatique' })].concat(Voice.list.map(function (v) { return h('option', { value: v.name, text: v.name.replace(/\s*\(.*\)\s*$/, '') }); })));
+        sel.value = d.settings.voiceName || '';
+        sel.addEventListener('change', function () { d.settings.voiceName = sel.value; Store.save(); Voice.pick(); Voice.speak('Bonjour, je suis Hector. Voici ma voix.', true); });
+        return h('label', { class: 'field', for: 'set-voice-name' }, 'Voix d\'Hector', sel);
+      })() : null,
       toggle('set-unlock', 'Mode parent : tout débloquer', 'Ouvre toutes les leçons, défis et adversaires.', d.settings.unlockAll, function (v) { d.settings.unlockAll = v; Store.save(); }),
       h('div', { class: 'field' }, 'Sauvegarde', h('span', { class: 'muted', style: { fontWeight: 400, fontSize: '15px' }, text: 'Ta progression est enregistrée automatiquement. Pour la copier sur un autre appareil, copie ce code puis colle-le là-bas.' }),
         h('div', { class: 'actions' },
@@ -2364,6 +2414,7 @@
       return;
     }
     Store.load();
+    Voice.pick();
     applyTheme();
     Engine.init();
     touchStreak();
